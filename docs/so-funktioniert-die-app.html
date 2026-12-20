@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>So funktioniert Familienfotos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #26332d;
+      --muted: #62716a;
+      --paper: #f5f6f2;
+      --card: #fff;
+      --line: #dce4dd;
+      --green: #517a68;
+      --green-soft: #e8f1eb;
+      --blue: #eaf1f7;
+      --gold: #f5eedb;
+      --shadow: 0 12px 36px rgb(34 54 43 / 7%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 "Segoe UI", system-ui, sans-serif;
+    }
+
+    a { color: #315f4a; }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 72px;
+    }
+
+    .hero {
+      padding: clamp(28px, 6vw, 64px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fff 20%, #edf4ee);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { max-width: 760px; margin: 12px 0; font-size: clamp(2.2rem, 6vw, 4rem); }
+    h2 { margin: 0 0 12px; font-size: clamp(1.55rem, 3vw, 2.2rem); }
+    h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    p { margin: 8px 0 14px; }
+
+    .lead { max-width: 760px; color: var(--muted); font-size: 1.15rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .chip {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    main { display: grid; gap: 22px; margin-top: 24px; }
+
+    section {
+      padding: clamp(22px, 4vw, 36px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .section-intro { max-width: 780px; margin-bottom: 22px; color: var(--muted); }
+
+    .diagram-wrap {
+      overflow-x: auto;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfcfa;
+    }
+
+    svg { display: block; width: 100%; height: auto; }
+    .architecture { min-width: 760px; }
+    .flow { min-width: 780px; }
+    .node { fill: #fff; stroke: #b9c9bd; stroke-width: 2; }
+    .node-green { fill: var(--green-soft); stroke: #9db9a6; }
+    .node-blue { fill: var(--blue); stroke: #a7bfd1; }
+    .node-gold { fill: var(--gold); stroke: #d6c69a; }
+    .node-title { fill: var(--ink); font-size: 17px; font-weight: 700; }
+    .node-copy { fill: #53645b; font-size: 13px; }
+    .arrow { fill: none; stroke: #688776; stroke-width: 2.5; marker-end: url(#arrow); }
+    .arrow-label { fill: #53645b; font-size: 12px; font-weight: 600; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 13px; height: 13px; border: 1px solid #aebdb2; border-radius: 4px; }
+    .swatch-green { background: var(--green-soft); }
+    .swatch-blue { background: var(--blue); }
+    .swatch-gold { background: var(--gold); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      min-height: 132px;
+      padding: 20px 20px 18px 62px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fcfdfb;
+      counter-increment: step;
+    }
+
+    .step::before {
+      position: absolute;
+      top: 19px;
+      left: 18px;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      content: counter(step);
+      font-weight: 800;
+    }
+
+    .step p { margin-bottom: 0; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: #f8faf7;
+    }
+
+    .info-card p:last-child, .info-card ul:last-child { margin-bottom: 0; }
+    .info-card ul { padding-left: 20px; }
+    .muted { color: var(--muted); }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .94rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th { color: var(--muted); font-size: .82rem; letter-spacing: .04em; }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f0f3ef;
+      font: .9em Consolas, "Courier New", monospace;
+    }
+
+    .note {
+      padding: 16px 18px;
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      background: var(--green-soft);
+    }
+
+    .warning {
+      padding: 16px 18px;
+      border-left: 4px solid #bd9b46;
+      border-radius: 8px;
+      background: #fbf6e8;
+    }
+
+    footer { padding: 22px 4px 0; color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 10px; }
+      .hero, section { border-radius: 18px; }
+      .steps, .grid-2 { grid-template-columns: 1fr; }
+      .data-table th, .data-table td { padding: 9px 7px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; padding: 0; }
+      .hero, section { box-shadow: none; break-inside: avoid; }
+      main { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <span class="eyebrow">Technik einfach erklärt</span>
+      <h1>So funktioniert Familienfotos</h1>
+      <p class="lead">
+        Die App nimmt ein Foto vom Handy entgegen, prüft es, liest – wenn vorhanden –
+        Aufnahmedatum und GPS aus und legt Original, Vorschaubild und Suchinformationen
+        an den jeweils passenden Orten ab.
+      </p>
+      <div class="chips" aria-label="Technologien">
+        <span class="chip">Handy oder Browser</span>
+        <span class="chip">React-PWA</span>
+        <span class="chip">Node.js-Backend</span>
+        <span class="chip">SQLite + lokale Dateien</span>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>1. Das Modell der ganzen App</h2>
+        <p class="section-intro">
+          Die Galerie besteht nicht aus einer einzigen großen Datei oder Datenbank.
+          Originalbilder, kleine Vorschaubilder und durchsuchbare Metadaten werden
+          getrennt gespeichert. Die Pfeile zeigen, wie die Teile miteinander sprechen.
+        </p>
+        <div class="diagram-wrap" role="img" aria-label="Modell: Handy-Browser spricht mit React-PWA auf Vite. Die PWA sendet API-Anfragen an Express. Das Backend verarbeitet Dateien, speichert Originale, Thumbnails und Metadaten getrennt und liefert Galerie sowie Karte zurück.">
+          <svg class="architecture" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                <path d="M0 0L10 5L0 10z" fill="#688776"/>
+              </marker>
+            </defs>
+            <rect class="node" x="30" y="185" width="170" height="112" rx="16"/>
+            <text class="node-title" x="115" y="218" text-anchor="middle">Handy / PC</text>
+            <text class="node-copy" x="115" y="244" text-anchor="middle">Browser oder PWA</text>
+            <text class="node-copy" x="115" y="265" text-anchor="middle">Dateiauswahl · Galerie</text>
+
+            <rect class="node-green" x="270" y="160" width="205" height="160" rx="16"/>
+            <text class="node-title" x="372" y="195" text-anchor="middle">Frontend · React</text>
+            <text class="node-copy" x="372" y="222" text-anchor="middle">Vite · Port 5173</text>
+            <text class="node-copy" x="372" y="244" text-anchor="middle">Upload · Filter · Lightbox</text>
+            <text class="node-copy" x="372" y="266" text-anchor="middle">Leaflet-Karte · PWA</text>
+            <text class="node-copy" x="372" y="292" text-anchor="middle">/api wird weitergeleitet</text>
+
+            <rect class="node-blue" x="545" y="160" width="205" height="160" rx="16"/>
+            <text class="node-title" x="647" y="195" text-anchor="middle">Backend · Express</text>
+            <text class="node-copy" x="647" y="222" text-anchor="middle">Node.js · Port 3001</text>
+            <text class="node-copy" x="647" y="244" text-anchor="middle">Prüft · verarbeitet · liefert</text>
+            <text class="node-copy" x="647" y="266" text-anchor="middle">EXIF · Hash · Cluster</text>
+            <text class="node-copy" x="647" y="292" text-anchor="middle">API für Galerie und Dateien</text>
+
+            <rect class="node-gold" x="810" y="45" width="160" height="100" rx="16"/>
+            <text class="node-title" x="890" y="78" text-anchor="middle">Originale</text>
+            <text class="node-copy" x="890" y="103" text-anchor="middle">STORAGE_PATH</text>
+            <text class="node-copy" x="890" y="123" text-anchor="middle">Foto- und Videodateien</text>
+
+            <rect class="node-gold" x="810" y="195" width="160" height="100" rx="16"/>
+            <text class="node-title" x="890" y="228" text-anchor="middle">SQLite</text>
+            <text class="node-copy" x="890" y="253" text-anchor="middle">DB_PATH</text>
+            <text class="node-copy" x="890" y="273" text-anchor="middle">Index + Metadaten</text>
+
+            <rect class="node-gold" x="810" y="345" width="160" height="100" rx="16"/>
+            <text class="node-title" x="890" y="378" text-anchor="middle">Thumbnails</text>
+            <text class="node-copy" x="890" y="403" text-anchor="middle">CACHE_PATH</text>
+            <text class="node-copy" x="890" y="423" text-anchor="middle">kleine WebP-Vorschauen</text>
+
+            <path class="arrow" d="M200 225H260"/>
+            <text class="arrow-label" x="230" y="213" text-anchor="middle">Webseite</text>
+            <path class="arrow" d="M270 280H210"/>
+            <text class="arrow-label" x="240" y="302" text-anchor="middle">Ansicht</text>
+
+            <path class="arrow" d="M475 205H535"/>
+            <text class="arrow-label" x="505" y="193" text-anchor="middle">HTTP /api</text>
+            <path class="arrow" d="M545 275H485"/>
+            <text class="arrow-label" x="515" y="298" text-anchor="middle">JSON / Medien</text>
+
+            <path class="arrow" d="M750 195L800 120"/>
+            <text class="arrow-label" x="772" y="147">speichert / liest</text>
+            <path class="arrow" d="M750 240H800"/>
+            <text class="arrow-label" x="775" y="228" text-anchor="middle">Eintrag</text>
+            <path class="arrow" d="M750 285L800 370"/>
+            <text class="arrow-label" x="765" y="342">Vorschaubild</text>
+
+            <path class="arrow" d="M372 160V80H800"/>
+            <text class="arrow-label" x="580" y="70" text-anchor="middle">Kartenkacheln kommen aus dem Internet</text>
+          </svg>
+        </div>
+        <div class="legend" aria-label="Legende">
+          <span><i class="swatch swatch-green"></i> Bedienoberfläche</span>
+          <span><i class="swatch swatch-blue"></i> Verarbeitung und API</span>
+          <span><i class="swatch swatch-gold"></i> lokale Daten</span>
+        </div>
+        <p class="muted">
+          Ein Handy im Heim-WLAN öffnet die Seite über die lokale IP-Adresse des PCs.
+          Vite nimmt Browser-Anfragen an und leitet API-Anfragen an Express weiter.
+          Die Karte nutzt Leaflet, die eigentlichen Kartenbilder kommen von OpenStreetMap.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Was passiert beim Hochladen?</h2>
+        <p class="section-intro">
+          Der Upload erfolgt pro Datei. Die App verändert das Originalbild nicht;
+          das verkleinerte Vorschaubild ist eine separate Datei.
+        </p>
+        <div class="diagram-wrap" role="img" aria-label="Ablauf: Upload in temporären Cache, Formatprüfung, SHA-256-Dublettenprüfung, EXIF-Auswertung, Original und Thumbnail speichern, Datenbankeintrag anlegen, Ergebnis ans Frontend senden.">
+          <svg class="flow" viewBox="0 0 1080 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <marker id="arrow-flow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                <path d="M0 0L10 5L0 10z" fill="#688776"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#688776" stroke-width="2.5" marker-end="url(#arrow-flow)">
+              <path d="M155 100H190"/><path d="M335 100H370"/><path d="M515 100H550"/>
+              <path d="M695 100H730"/><path d="M875 100H910"/>
+            </g>
+            <g>
+              <rect class="node" x="10" y="55" width="145" height="90" rx="14"/>
+              <text class="node-title" x="82" y="87" text-anchor="middle">1 · Upload</text>
+              <text class="node-copy" x="82" y="111" text-anchor="middle">Handy / Browser</text>
+              <text class="node-copy" x="82" y="130" text-anchor="middle">Formular senden</text>
+
+              <rect class="node-blue" x="190" y="55" width="145" height="90" rx="14"/>
+              <text class="node-title" x="262" y="87" text-anchor="middle">2 · Prüfen</text>
+              <text class="node-copy" x="262" y="111" text-anchor="middle">Format und Größe</text>
+              <text class="node-copy" x="262" y="130" text-anchor="middle">Zwischenspeichern</text>
+
+              <rect class="node-blue" x="370" y="55" width="145" height="90" rx="14"/>
+              <text class="node-title" x="442" y="87" text-anchor="middle">3 · SHA-256</text>
+              <text class="node-copy" x="442" y="111" text-anchor="middle">Hash vergleichen</text>
+              <text class="node-copy" x="442" y="130" text-anchor="middle">Duplikat? Dann stoppen</text>
+
+              <rect class="node-blue" x="550" y="55" width="145" height="90" rx="14"/>
+              <text class="node-title" x="622" y="87" text-anchor="middle">4 · Metadaten</text>
+              <text class="node-copy" x="622" y="111" text-anchor="middle">Datum + EXIF-GPS</text>
+              <text class="node-copy" x="622" y="130" text-anchor="middle">Koordinaten validieren</text>
+
+              <rect class="node-gold" x="730" y="55" width="145" height="90" rx="14"/>
+              <text class="node-title" x="802" y="87" text-anchor="middle">5 · Speichern</text>
+              <text class="node-copy" x="802" y="111" text-anchor="middle">Original + Vorschau</text>
+              <text class="node-copy" x="802" y="130" text-anchor="middle">SQLite-Eintrag</text>
+
+              <rect class="node-green" x="910" y="55" width="155" height="90" rx="14"/>
+              <text class="node-title" x="987" y="87" text-anchor="middle">6 · Anzeigen</text>
+              <text class="node-copy" x="987" y="111" text-anchor="middle">Erfolg / Duplikat</text>
+              <text class="node-copy" x="987" y="130" text-anchor="middle">Galerie aktualisieren</text>
+            </g>
+            <text class="node-copy" x="442" y="180" text-anchor="middle">Gleicher Dateiinhalt = gleicher Hash, auch bei anderem Dateinamen</text>
+            <text class="node-copy" x="802" y="180" text-anchor="middle">Originale werden bytegetreu kopiert; nur Vorschauen werden konvertiert</text>
+          </svg>
+        </div>
+
+        <div class="steps" style="margin-top: 20px">
+          <article class="step">
+            <h3>Zwischenablage statt sofortiger Ablage</h3>
+            <p>Express nimmt die Dateien zunächst in <code>CACHE_PATH/uploads</code> entgegen. Erlaubt sind Bilder und kurze Videos; pro Datei gilt ein Größenlimit.</p>
+          </article>
+          <article class="step">
+            <h3>Dubletten sicher erkennen</h3>
+            <p>SHA-256 fasst den Dateiinhalt zu einem Fingerabdruck zusammen. Ist dieser Hash schon in SQLite, wird das erneute Original nicht abgelegt.</p>
+          </article>
+          <article class="step">
+            <h3>Datum und Standort lesen</h3>
+            <p>Bei Bildern wird EXIF gelesen. Das Aufnahmedatum fällt bei fehlenden EXIF-Daten auf das Dateidatum zurück. Gültige GPS-Koordinaten werden übernommen; fehlerhafte Felder nicht.</p>
+          </article>
+          <article class="step">
+            <h3>Original und Vorschau trennen</h3>
+            <p>Das unveränderte Original landet in <code>STORAGE_PATH</code>. Für Bilder erzeugt Sharp eine kleinere WebP-Vorschau in <code>CACHE_PATH/thumbnails</code>. Videos bekommen derzeit keine erzeugte Vorschau.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. Wie sind Medien modelliert?</h2>
+        <p class="section-intro">
+          SQLite enthält einen Eintrag je Bild oder Video. Die eigentlichen Bytes liegen
+          als Dateien auf Datenträger. Ein Kartencluster wird aus den Medien mit
+          Koordinaten berechnet und nicht als eigene Tabelle gespeichert.
+        </p>
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Medien-Eintrag in SQLite</h3>
+            <table class="data-table">
+              <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+              <tbody>
+                <tr><td><code>id</code></td><td>eindeutige ID, die auch den Dateinamen im Speicher bestimmt</td></tr>
+                <tr><td><code>original_name</code></td><td>Name, mit dem die Familie die Datei ausgewählt hat</td></tr>
+                <tr><td><code>stored_name</code></td><td>interner Dateiname des unveränderten Originals</td></tr>
+                <tr><td><code>sha256</code></td><td>eindeutiger Inhalts-Fingerabdruck für Duplikate</td></tr>
+                <tr><td><code>media_type</code>, <code>mime_type</code>, <code>size_bytes</code></td><td>Format und Größe für Darstellung und Auslieferung</td></tr>
+                <tr><td><code>taken_at</code></td><td>Aufnahmezeit aus EXIF oder ersatzweise Dateidatum</td></tr>
+                <tr><td><code>latitude</code>, <code>longitude</code></td><td>GPS-Koordinaten oder leer, wenn nicht vorhanden/gültig</td></tr>
+                <tr><td><code>uploaded_by</code>, <code>uploaded_at</code></td><td>optionaler Name und tatsächliche Upload-Zeit</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="info-card">
+            <h3>Zusammenhang der Daten</h3>
+            <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ein SQLite-Medieneintrag verweist über den gespeicherten Dateinamen auf ein Original und über die ID auf ein Thumbnail. Mehrere Medien mit GPS können zu einem berechneten Cluster gehören.">
+              <defs>
+                <marker id="arrow-data" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                  <path d="M0 0L10 5L0 10z" fill="#688776"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="#688776" stroke-width="2" marker-end="url(#arrow-data)">
+                <path d="M130 85L52 205"/><path d="M180 85L157 205"/>
+                <path d="M240 85L263 205"/><path d="M290 85L368 205"/>
+              </g>
+              <rect class="node-blue" x="110" y="15" width="200" height="70" rx="14"/>
+              <text class="node-title" x="210" y="44" text-anchor="middle">SQLite: media row</text>
+              <text class="node-copy" x="210" y="66" text-anchor="middle">Metadaten + Pfad + Hash</text>
+              <rect class="node-gold" x="5" y="205" width="95" height="70" rx="12"/>
+              <text class="node-title" x="52" y="232" text-anchor="middle" style="font-size:13px">Original</text>
+              <text class="node-copy" x="52" y="252" text-anchor="middle" style="font-size:10px">STORAGE_PATH</text>
+              <text class="node-copy" x="52" y="267" text-anchor="middle" style="font-size:10px">stored_name</text>
+              <rect class="node-gold" x="110" y="205" width="95" height="70" rx="12"/>
+              <text class="node-title" x="157" y="232" text-anchor="middle" style="font-size:13px">Thumbnail</text>
+              <text class="node-copy" x="157" y="252" text-anchor="middle" style="font-size:10px">CACHE_PATH</text>
+              <text class="node-copy" x="157" y="267" text-anchor="middle" style="font-size:10px">ID.webp</text>
+              <rect class="node-green" x="215" y="205" width="95" height="70" rx="12"/>
+              <text class="node-title" x="262" y="232" text-anchor="middle" style="font-size:13px">Cluster</text>
+              <text class="node-copy" x="262" y="252" text-anchor="middle" style="font-size:10px">GPS-Punkte</text>
+              <text class="node-copy" x="262" y="267" text-anchor="middle" style="font-size:10px">berechnet</text>
+              <rect class="node" x="320" y="205" width="95" height="70" rx="12"/>
+              <text class="node-title" x="367" y="232" text-anchor="middle" style="font-size:13px">Galerie</text>
+              <text class="node-copy" x="367" y="252" text-anchor="middle" style="font-size:10px">API-Antwort</text>
+              <text class="node-copy" x="367" y="267" text-anchor="middle" style="font-size:10px">für Frontend</text>
+            </svg>
+            <p class="muted">
+              Das Schema hat absichtlich keine separaten Tabellen für Jahre, Monate
+              oder Cluster. Zeitfilter und Cluster entstehen aus den gespeicherten Medien.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. Galerie, Filter und Karte</h2>
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Zeitliche Galerie</h3>
+            <p>Das Frontend fragt die API nach Medien und gruppiert die Antwort nach Monat und Jahr. Der Jahresfilter schränkt die Datenbankabfrage ein; ein Monatsfilter benötigt zusätzlich ein Jahr.</p>
+            <p>Vorschaubilder werden separat geladen. Beim Öffnen der Lightbox fragt der Browser die Originaldatei über deren Medien-ID ab.</p>
+          </article>
+          <article class="info-card">
+            <h3>Standort-Karte</h3>
+            <p>Das Backend nimmt nur Einträge mit gültigen Koordinaten und gruppiert Punkte, die höchstens etwa 15 km voneinander entfernt sind. Der Cluster-Mittelpunkt wird als Marker auf der Karte dargestellt.</p>
+            <p>Ein Marker oder sein Popup filtert die Galerie auf die IDs in diesem Cluster. „Ohne Standort“ zeigt Medien, deren Koordinaten fehlen.</p>
+          </article>
+        </div>
+        <p class="note" style="margin-top: 16px">
+          Die GPS-Koordinaten stammen aus den Metadaten der Originaldatei. Wenn ein
+          Messenger oder Fotoexport diese Metadaten entfernt, kann die App den früheren
+          Standort nicht rekonstruieren. Ein Bild ohne GPS bleibt trotzdem in der
+          zeitlichen Galerie sichtbar.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Wo liegen Originale, Cache und Datenbank?</h2>
+        <p class="section-intro">
+          Die Pfade kommen aus der lokalen Datei <code>.env</code>. Dadurch können
+          später die Originale auf ein NAS umziehen, während Index und Cache auf dem PC
+          bleiben.
+        </p>
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Jetzt: alles lokal</h3>
+            <p><code>STORAGE_PATH=./storage/originals</code></p>
+            <p><code>CACHE_PATH=./cache</code></p>
+            <p><code>DB_PATH=./cache/familienfotos.sqlite</code></p>
+          </article>
+          <article class="info-card">
+            <h3>Später: Originale auf NAS</h3>
+            <p><code>STORAGE_PATH</code> kann auf einen erreichbaren Windows-UNC-Pfad der SMB-Freigabe zeigen.</p>
+            <p><code>CACHE_PATH</code> und <code>DB_PATH</code> bleiben lokal. Vor dem Umzug müssen Zugriffsrechte, Erreichbarkeit und Backups geprüft werden.</p>
+          </article>
+        </div>
+        <p class="warning" style="margin-top: 16px">
+          In Version 1 gibt es keinen Login und keine Zugriffskontrolle: alle Personen,
+          die die App im erreichbaren Heimnetz öffnen können, sehen alle Medien. Keine
+          Router-Portfreigabe ins öffentliche Internet einrichten. Die Galerie liegt
+          lokal, aber OpenStreetMap-Kartenkacheln benötigen eine Internetverbindung.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      Stand der Erklärung: 20.12.2026 · passend zum aktuellen Prototyp.
+      Diese Datei lässt sich direkt im Browser öffnen und benötigt keinen Webserver.
+    </footer>
+  </div>
+</body>
+</html>
