@@ -1,0 +1,17 @@
+{
+  "name": "familienfoto-app",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend \"npm run dev --workspace @familienfoto/backend\" \"npm run dev --workspace @familienfoto/frontend\"",
+    "dev:backend": "npm run dev --workspace @familienfoto/backend",
+    "dev:frontend": "npm run dev --workspace @familienfoto/frontend",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
